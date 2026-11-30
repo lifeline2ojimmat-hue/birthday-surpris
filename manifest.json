@@ -1,0 +1,15 @@
+{
+  "name": "For Atika ♡",
+  "short_name": "Atika ♡",
+  "description": "A little birthday surprise from Jimmat",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3cdea",
+  "theme_color": "#f3cdea",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
