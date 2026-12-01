@@ -15,14 +15,6 @@ const OPEN_WHEN = [
   { emoji: "🌙", title: "Open when you feel tired", text: "You've done enough for today.\n\nRest, drink some water and be proud of yourself. Tomorrow will be kinder. 💗" },
   { emoji: "🎂", title: "Open when it's your birthday", text: "Happy Birthday, Atika! 🎂\n\nAnother year of you being you, and that is a lovely thing." }
 ];
-const COUPONS = [
-  { emoji: "📞", title: "One long call", note: "As long as you want" },
-  { emoji: "🎬", title: "One movie night", note: "You pick the movie" },
-  { emoji: "🍦", title: "One ice cream", note: "Any flavour you like" },
-  { emoji: "🎵", title: "One song of your choice", note: "I'll listen to it, no skipping" },
-  { emoji: "🍫", title: "One favourite snack", note: "Delivered with a smile" },
-  { emoji: "🎁", title: "One little surprise", note: "Valid any time" }
-];
 const REASONS = [
   "Your smile can make an ordinary day feel brighter 😊",
   "Talking to you always feels easy and warm",
@@ -968,25 +960,6 @@ function setupOpenWhen() {
   });
 }
 
-/* ---------- coupon book (remembers redeemed coupons on this device) ---------- */
-function setupCoupons() {
-  const wrap = $("coupons"); if (wrap.children.length) return;
-  let done = []; try { done = JSON.parse(localStorage.getItem("atika-coupons") || "[]"); } catch (e) {}
-  COUPONS.forEach((c, i) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "coupon" + (done.includes(i) ? " redeemed" : "");
-    b.innerHTML = '<span class="c-emoji"></span><span><b></b><small></small></span><span class="stamp">REDEEMED</span>';
-    b.querySelector(".c-emoji").textContent = c.emoji; b.querySelector("b").textContent = c.title; b.querySelector("small").textContent = c.note;
-    b.addEventListener("click", () => {
-      if (!b.classList.contains("redeemed")) {
-        b.classList.add("redeemed"); done.push(i); try { localStorage.setItem("atika-coupons", JSON.stringify(done)); } catch (e) {}
-        const r = b.getBoundingClientRect(); confetti(70, r.left + r.width / 2, r.top + r.height / 2); sfx.open();
-      }
-      const msg = "I'm redeeming my coupon: " + c.title + " " + c.emoji + " 💗";
-      if (confirm("Coupon redeemed! 🎟️\nSend it to Jimmat on WhatsApp now?")) window.open(whatsappUrl(msg), "_blank", "noopener");
-    });
-    wrap.appendChild(b);
-  });
-}
 
 /* ---------- reply, hug, fireworks, logo easter egg ---------- */
 function setupFinale() {
@@ -1008,6 +981,6 @@ function setupFinale() {
 let extrasReady = false;
 function initSiteExtras() {
   if (extrasReady) return; extrasReady = true;
-  setupSlideshow(); setupReasons(); setupTimeline(); setupScratch(); setupBalloons(); setupOpenWhen(); setupCoupons(); setupVoice(); setupFinale();
+  setupSlideshow(); setupReasons(); setupTimeline(); setupScratch(); setupBalloons(); setupOpenWhen(); setupVoice(); setupFinale();
   maybeBirthdayPop();
 }

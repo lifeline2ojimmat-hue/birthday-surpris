@@ -26,6 +26,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    .cute-edits-section{padding:clamp(36px,6vw,72px) 5%;text-align:center}
+    .cute-edits-section h2{margin:.35em 0}
+    .cute-edits-grid{width:min(100%,1050px);margin:26px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .cute-edit-card{min-width:0;padding:10px;border:1px solid rgba(216,107,155,.28);border-radius:20px;background:rgba(255,255,255,.78);box-shadow:0 9px 24px rgba(145,82,120,.10)}
+    .cute-edit-frame{aspect-ratio:9/16;overflow:hidden;border-radius:14px;background:#211827}
+    .cute-edit-frame video{width:100%;height:100%;display:block;object-fit:contain}
+    .cute-edit-card p{margin:10px 3px 2px;font-weight:700;color:var(--ink,#70445f)}
+    @media(min-width:760px){.cute-edits-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:420px){.cute-edits-grid{gap:11px}.cute-edit-card{padding:7px;border-radius:15px}}
+  </style>
+
 </head>
 <body class="locked">
 
@@ -191,7 +204,7 @@
 
           <p class="signature">
             With a little extra love,<br>
-            <strong>Jimm4t ♡</strong>
+            <strong>Jimmat ♡</strong>
           </p>
         </article>
 
@@ -261,15 +274,15 @@
 
       <section class="music-card" id="musicCard">
         <div class="eyebrow">✧ A SONG JUST FOR YOU ✧</div>
-        <h2> press Play, <span>.</span> 🎧</h2>
-        <p class="music-description">. Press play whenever you like. ♡</p>
+        <h2>Press Play, <span>Atika</span> 🎧</h2>
+        <p class="music-description">A little melody is already waiting for you here. Press play whenever you like. ♡</p>
 
         <div class="song-picker" id="songPicker" aria-label="Choose a song">
           <button class="song-choice active" type="button" data-track="0">
-            <span class="song-choice-icon">💗</span><span class="song-choice-copy"><strong>Meri Banogi Kya</strong><small></small></span><span class="song-choice-check">♡</span>
+            <span class="song-choice-icon">💗</span><span class="song-choice-copy"><strong>Our First Melody</strong><small>Original birthday song</small></span><span class="song-choice-check">♡</span>
           </button>
           <button class="song-choice" type="button" data-track="1">
-            <span class="song-choice-icon">🎀</span><span class="song-choice-copy"><strong>Tera Naam Doon</strong><small> </small></span><span class="song-choice-check">♡</span>
+            <span class="song-choice-icon">🎀</span><span class="song-choice-copy"><strong>Tera Naam Doon</strong><small>Starts at 0:38 · Full song</small></span><span class="song-choice-check">♡</span>
           </button>
         </div>
         <div class="song-controls">
@@ -288,9 +301,23 @@
         <div class="wave-times"><span id="timeNow">0:00</span><span id="timeTotal">0:45</span></div>
       </section>
 
+
+      <section class="cute-edits-section" id="cuteEditsSection">
+        <div class="eyebrow">✧ LITTLE VIDEO EDITS ✧</div>
+        <h2>Cute <span>Edits</span> 🎀</h2>
+        <p class="music-description">A few little edits, just for you. ♡</p>
+        <div class="cute-edits-grid">
+          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video1.mp4" type="video/mp4"></video></div><p>Cute Edit 01 ♡</p></article>
+          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video2.mp4" type="video/mp4"></video></div><p>Cute Edit 02 ♡</p></article>
+          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video3.mp4" type="video/mp4"></video></div><p>Cute Edit 03 ♡</p></article>
+          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video4.mp4" type="video/mp4"></video></div><p>Cute Edit 04 ♡</p></article>
+          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video5.mp4" type="video/mp4"></video></div><p>Cute Edit 05 ♡</p></article>
+        </div>
+      </section>
+
       <section class="slideshow-section" id="slideshowSection">
         <div class="eyebrow">✧ A LITTLE SLIDESHOW ✧</div>
-        <h2>Our Cute <span>Slideshow</span> 🎞️</h2>
+        <h2>Cute <span>Slideshow</span> 🎞️</h2>
         <div class="slideshow" id="slideshow" aria-roledescription="carousel" aria-label="Photo slideshow">
           <div class="slides" id="slides"></div>
           <button class="ss-btn ss-prev" id="ssPrev" type="button" aria-label="Previous picture">‹</button>
@@ -369,13 +396,6 @@
         <h2>Little Letters <span>For You</span> 💌</h2>
         <p class="music-description">Four tiny envelopes. Open one whenever you need it. ♡</p>
         <div class="envelope-grid" id="envelopeGrid"></div>
-      </section>
-
-      <section class="coupon-section" id="couponSection">
-        <div class="eyebrow">✧ A LITTLE COUPON BOOK ✧</div>
-        <h2>Coupons <span>For You</span> 🎟️</h2>
-        <p class="music-description">Tap a coupon to redeem it. Then send it to Jimmat. ♡</p>
-        <div class="coupons" id="coupons"></div>
       </section>
 
       <section class="voice-section" id="voiceSection" hidden>
