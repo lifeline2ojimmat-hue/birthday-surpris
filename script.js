@@ -15,6 +15,14 @@ const OPEN_WHEN = [
   { emoji: "🌙", title: "Open when you feel tired", text: "You've done enough for today.\n\nRest, drink some water and be proud of yourself. Tomorrow will be kinder. 💗" },
   { emoji: "🎂", title: "Open when it's your birthday", text: "Happy Birthday, Atika! 🎂\n\nAnother year of you being you, and that is a lovely thing." }
 ];
+const COUPONS = [
+  { emoji: "📞", title: "One long call", note: "As long as you want" },
+  { emoji: "🎬", title: "One movie night", note: "You pick the movie" },
+  { emoji: "🍦", title: "One ice cream", note: "Any flavour you like" },
+  { emoji: "🎵", title: "One song of your choice", note: "I'll listen to it, no skipping" },
+  { emoji: "🍫", title: "One favourite snack", note: "Delivered with a smile" },
+  { emoji: "🎁", title: "One little surprise", note: "Valid any time" }
+];
 const REASONS = [
   "Your smile can make an ordinary day feel brighter 😊",
   "Talking to you always feels easy and warm",
@@ -285,19 +293,29 @@ function heartBurst() {
 }
 
 /* =====================================================================
-   3) CUTE SONG PLAYLIST — both songs repeat automatically.
-   Tera Naam Doon starts at 0:38 and plays through to the end.
+   3) CUTE SONG PLAYLIST — Meri Banogi Kya starts on unlock.
+   Tera Naam Doon is second and starts at 1:04; remaining tracks follow.
    ===================================================================== */
 const LOOP_SONG = true;
 const song = $("song");
 const musicBtn = $("musicBtn");
 const playBtn = $("playBtn");
 const tracks = [
-  { title: "Our First Melody", artist: "A little birthday surprise", src: "assets/audio/song.mp3", start: 0 },
-  { title: "Tera Naam Doon", artist: "A song just for you ♡", src: "assets/audio/tera-naam-doon.mp3", start: 38 }
+  { title: "Meri Banogi Kya", artist: "A little birthday surprise ♡", src: "assets/audio/song.mp3", start: 0 },
+  { title: "Tera Naam Doon", artist: "A song just for you ♡", src: "assets/audio/tera-naam-doon.mp3", start: 64 },
+  { title: "Kalank", artist: "Birthday playlist ♡", src: "assets/audio/kalank.mp3", start: 225 },
+  { title: "Dilruba Dilnasheen", artist: "Birthday playlist ♡", src: "assets/audio/dilruba-dilnasheen.mp3", start: 20 },
+  { title: "I Wanna Be Yours", artist: "Birthday playlist ♡", src: "assets/audio/i-wanna-be-yours.mp3", start: 40 },
+  { title: "Alfaaz", artist: "Birthday playlist ♡", src: "assets/audio/alfaaz.mp3", start: 44 },
+  { title: "Tu Chahiye", artist: "Birthday playlist ♡", src: "assets/audio/tu-chahiye.mp3", start: 40 },
+  { title: "I Think They Call This Love", artist: "Birthday playlist ♡", src: "assets/audio/i-think-they-call-this-love.mp3", start: 0 },
+  { title: "Zaalima", artist: "Birthday playlist ♡", src: "assets/audio/zaalima.mp3", start: 90 },
+  { title: "Haareya", artist: "Birthday playlist ♡", src: "assets/audio/haareya.mp3", start: 8 }
 ];
 let currentTrack = 0;
 let primed = false;
+let songWasPlayingBeforeVideo = false;
+let activeVideo = null;
 song.loop = false;
 
 const fmt = s => {
@@ -305,33 +323,37 @@ const fmt = s => {
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 };
 
+function renderSongPicker() {
+  const picker = $("songPicker");
+  picker.innerHTML = tracks.map((track, i) => `
+    <button class="song-choice${i === currentTrack ? " active" : ""}" type="button" data-track="${i}" aria-pressed="${i === currentTrack}">
+      <span class="song-choice-icon">${i % 2 ? "🎀" : "💗"}</span>
+      <span class="song-choice-copy"><strong>${track.title}</strong><small>Starts at ${fmt(track.start)} · Play to end</small></span>
+      <span class="song-choice-check">♡</span>
+    </button>`).join("");
+  picker.querySelectorAll(".song-choice").forEach(btn => {
+    btn.addEventListener("click", () => selectTrack(Number(btn.dataset.track), true));
+  });
+}
 function setPlayingUI(on) {
   [musicBtn, $("wavePlayer")].forEach(el => el && el.classList.toggle("is-playing", on));
   musicBtn.setAttribute("aria-label", on ? "Pause song" : "Play song");
   playBtn.setAttribute("aria-label", on ? "Pause song" : "Play song");
   if (on) musicBtn.classList.remove("nudge");
 }
-
 function updateMediaSession() {
   if (!("mediaSession" in navigator)) return;
   const track = tracks[currentTrack];
-  if ("MediaMetadata" in window) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.title,
-      artist: track.artist,
-      album: "Birthday Surprise ♡"
-    });
-  }
+  if ("MediaMetadata" in window) navigator.mediaSession.metadata = new MediaMetadata({
+    title: track.title, artist: track.artist, album: "Birthday Surprise ♡"
+  });
   try {
     navigator.mediaSession.setActionHandler("play", playSong);
     navigator.mediaSession.setActionHandler("pause", () => song.pause());
     navigator.mediaSession.setActionHandler("previoustrack", () => selectTrack((currentTrack + tracks.length - 1) % tracks.length, true));
     navigator.mediaSession.setActionHandler("nexttrack", () => selectTrack((currentTrack + 1) % tracks.length, true));
-    navigator.mediaSession.setActionHandler("seekbackward", details => { song.currentTime = Math.max(tracks[currentTrack].start, song.currentTime - (details.seekOffset || 10)); });
-    navigator.mediaSession.setActionHandler("seekforward", details => { song.currentTime = Math.min(song.duration || Infinity, song.currentTime + (details.seekOffset || 10)); });
   } catch (_) {}
 }
-
 function selectTrack(index, autoplay = false) {
   const wasPlaying = autoplay || !song.paused;
   currentTrack = (index + tracks.length) % tracks.length;
@@ -346,72 +368,55 @@ function selectTrack(index, autoplay = false) {
   $("timeNow").textContent = fmt(track.start);
   $("timeTotal").textContent = "—";
   updateMediaSession();
-  $("musicCard").classList.remove("track-change");
-  void $("musicCard").offsetWidth;
-  $("musicCard").classList.add("track-change");
-  if (wasPlaying) {
-    const startAfterLoad = () => {
-      song.removeEventListener("loadedmetadata", startAfterLoad);
-      song.currentTime = Math.min(track.start, Math.max(0, song.duration - 0.1));
-      playSong();
-    };
-    if (song.readyState >= 1) startAfterLoad();
-    else song.addEventListener("loadedmetadata", startAfterLoad);
-  } else {
-    song.addEventListener("loadedmetadata", function setTrackStart() {
-      song.removeEventListener("loadedmetadata", setTrackStart);
-      song.currentTime = track.start;
-      $("timeTotal").textContent = fmt(song.duration);
-      drawWave();
-    });
-  }
+  const onReady = () => {
+    song.currentTime = Math.min(track.start, Math.max(0, song.duration - 0.1));
+    $("timeTotal").textContent = fmt(song.duration);
+    drawWave();
+    if (wasPlaying) playSong();
+  };
+  if (song.readyState >= 1) onReady();
+  else song.addEventListener("loadedmetadata", onReady, { once: true });
 }
-document.querySelectorAll(".song-choice").forEach(btn => {
-  btn.addEventListener("click", () => selectTrack(Number(btn.dataset.track), true));
-});
 $("prevSong").addEventListener("click", () => selectTrack((currentTrack + tracks.length - 1) % tracks.length, true));
 $("nextSong").addEventListener("click", () => selectTrack((currentTrack + 1) % tracks.length, true));
-
 function primeSong() {
   if (primed) return;
   primed = true;
   song.muted = true;
   const p = song.play();
-  if (p && p.then) {
-    p.then(() => { song.pause(); song.currentTime = tracks[currentTrack].start; song.muted = false; })
-     .catch(() => { song.muted = false; });
-  } else { song.pause(); song.muted = false; }
+  if (p && p.then) p.then(() => {
+    song.pause(); song.currentTime = tracks[currentTrack].start; song.muted = false;
+  }).catch(() => { song.muted = false; });
+  else { song.pause(); song.muted = false; }
 }
-
 function playSong() {
+  if (activeVideo && !activeVideo.paused) return;
   song.muted = false;
   const p = song.play();
-  if (p && p.catch) p.catch(() => { setPlayingUI(false); });
+  if (p && p.catch) p.catch(() => setPlayingUI(false));
 }
 function toggleSong() {
   if (song.paused) {
     if (song.ended || song.currentTime < tracks[currentTrack].start) song.currentTime = tracks[currentTrack].start;
     playSong();
-  } else {
-    song.pause();
-  }
+  } else song.pause();
 }
 musicBtn.addEventListener("click", toggleSong);
 playBtn.addEventListener("click", toggleSong);
-
 song.addEventListener("playing", () => setPlayingUI(true));
 song.addEventListener("pause", () => setPlayingUI(false));
 song.addEventListener("ended", () => {
-  song.currentTime = tracks[currentTrack].start;
-  playSong();
+  if (LOOP_SONG) {
+    song.currentTime = tracks[currentTrack].start;
+    playSong();
+  } else selectTrack((currentTrack + 1) % tracks.length, true);
   $("timeNow").textContent = fmt(tracks[currentTrack].start);
   drawWave();
 });
 song.addEventListener("loadedmetadata", () => {
   $("timeTotal").textContent = fmt(song.duration);
   if (song.currentTime < tracks[currentTrack].start) song.currentTime = tracks[currentTrack].start;
-  updateMediaSession();
-  drawWave();
+  updateMediaSession(); drawWave();
 });
 song.addEventListener("timeupdate", () => {
   $("timeNow").textContent = fmt(song.currentTime);
@@ -419,7 +424,51 @@ song.addEventListener("timeupdate", () => {
     try { navigator.mediaSession.setPositionState({ duration: song.duration, playbackRate: song.playbackRate, position: song.currentTime }); } catch (_) {}
   }
 });
+renderSongPicker();
 updateMediaSession();
+
+/* Pause background music while any birthday video plays; resume only if it was playing before. */
+document.querySelectorAll("video").forEach(video => {
+  video.addEventListener("play", () => {
+    if (activeVideo && activeVideo !== video) activeVideo.pause();
+    activeVideo = video;
+    songWasPlayingBeforeVideo = !song.paused;
+    if (songWasPlayingBeforeVideo) song.pause();
+  });
+  const resumeMusic = () => {
+    if (activeVideo !== video) return;
+    activeVideo = null;
+    if (songWasPlayingBeforeVideo) playSong();
+    songWasPlayingBeforeVideo = false;
+  };
+  video.addEventListener("pause", resumeMusic);
+  video.addEventListener("ended", resumeMusic);
+});
+
+/* Soft button click sound, synthesized locally (no extra audio asset required). */
+let clickAudioContext;
+function buttonClickSound() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    clickAudioContext ||= new Ctx();
+    if (clickAudioContext.state === "suspended") clickAudioContext.resume();
+    const osc = clickAudioContext.createOscillator();
+    const gain = clickAudioContext.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(660, clickAudioContext.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, clickAudioContext.currentTime + 0.055);
+    gain.gain.setValueAtTime(0.0001, clickAudioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.055, clickAudioContext.currentTime + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, clickAudioContext.currentTime + 0.085);
+    osc.connect(gain); gain.connect(clickAudioContext.destination);
+    osc.start(); osc.stop(clickAudioContext.currentTime + 0.09);
+  } catch (_) {}
+}
+document.addEventListener("click", e => {
+  const button = e.target.closest("button");
+  if (button && !button.disabled && !button.closest(".cute-edit-frame")) buttonClickSound();
+});
 
 /* ---------- pink heart-shaped waveform that follows the real song ----------
    AMP = loudness of the song (10 readings per second, measured from the clip),
@@ -555,6 +604,7 @@ $("unwrap").addEventListener("click", () => {
 // Birthday candle
 $("blowCandle").addEventListener("click", () => {
   $("flame").classList.add("off");
+  $("candleSmoke").classList.add("show");
   $("candleMessage").textContent = "May all your beautiful wishes come true, Atika! ❤️";
   $("blowCandle").textContent = "Wish Made ✨";
   $("blowCandle").disabled = true;
@@ -621,18 +671,6 @@ function startSiteHearts() {
   siteHeartTimer = setInterval(createHeart, 1100);
 }
 
-// Tap/click the background to make a tiny heart appear (ignore controls and cards)
-document.addEventListener("click", event => {
-  if (document.body.classList.contains("locked")) return;
-  if (event.target.closest("button, a, input, label, audio, canvas, .letter-card, .music-card, .polaroid, .lightbox, .note-modal, .hug-pop, .coupon, .env-card, .lock")) return;
-  const heart = document.createElement("span");
-  heart.className = "tap-heart";
-  heart.textContent = ["💗", "♡", "✨"][Math.floor(Math.random() * 3)];
-  heart.style.left = event.clientX + "px";
-  heart.style.top = event.clientY + "px";
-  document.body.appendChild(heart);
-  setTimeout(() => heart.remove(), 1000);
-});
 
 // Back-to-top shortcut
 const topBtn = $("topBtn");
@@ -886,7 +924,7 @@ function setupBalloons() {
       b.type = "button"; b.className = "balloon"; b.setAttribute("aria-label", "Balloon " + (i + 1));
       b.style.left = (4 + i * (86 / WISHES.length)) + "%";
       b.style.bottom = 52 + (i % 3) * 38 + "px";
-      b.style.background = "radial-gradient(circle at 35% 30%, #fff9, transparent 40%), " + colors[i % colors.length];
+      b.style.background = "radial-gradient(ellipse at 30% 23%, rgba(255,255,255,.98) 0 5%, rgba(255,255,255,.42) 13%, transparent 31%), radial-gradient(ellipse at 70% 78%, rgba(35,20,50,.25), transparent 52%), " + colors[i % colors.length];
       b.style.animationDelay = -(i * .7) + "s"; b.style.animationDuration = 3.6 + (i % 4) * .5 + "s";
       b.addEventListener("click", () => {
         const r = b.getBoundingClientRect();
@@ -960,6 +998,25 @@ function setupOpenWhen() {
   });
 }
 
+/* ---------- coupon book (remembers redeemed coupons on this device) ---------- */
+function setupCoupons() {
+  const wrap = $("coupons"); if (wrap.children.length) return;
+  let done = []; try { done = JSON.parse(localStorage.getItem("atika-coupons") || "[]"); } catch (e) {}
+  COUPONS.forEach((c, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "coupon" + (done.includes(i) ? " redeemed" : "");
+    b.innerHTML = '<span class="c-emoji"></span><span><b></b><small></small></span><span class="stamp">REDEEMED</span>';
+    b.querySelector(".c-emoji").textContent = c.emoji; b.querySelector("b").textContent = c.title; b.querySelector("small").textContent = c.note;
+    b.addEventListener("click", () => {
+      if (!b.classList.contains("redeemed")) {
+        b.classList.add("redeemed"); done.push(i); try { localStorage.setItem("atika-coupons", JSON.stringify(done)); } catch (e) {}
+        const r = b.getBoundingClientRect(); confetti(70, r.left + r.width / 2, r.top + r.height / 2); sfx.open();
+      }
+      const msg = "I'm redeeming my coupon: " + c.title + " " + c.emoji + " 💗";
+      if (confirm("Coupon redeemed! 🎟️\nSend it to Jimmat on WhatsApp now?")) window.open(whatsappUrl(msg), "_blank", "noopener");
+    });
+    wrap.appendChild(b);
+  });
+}
 
 /* ---------- reply, hug, fireworks, logo easter egg ---------- */
 function setupFinale() {
@@ -981,6 +1038,100 @@ function setupFinale() {
 let extrasReady = false;
 function initSiteExtras() {
   if (extrasReady) return; extrasReady = true;
-  setupSlideshow(); setupReasons(); setupTimeline(); setupScratch(); setupBalloons(); setupOpenWhen(); setupVoice(); setupFinale();
+  setupSlideshow(); setupReasons(); setupTimeline(); setupScratch(); setupBalloons(); setupOpenWhen(); setupVoice(); setupFinale(); setupAmbientParticles(); setupTypewriter(); setupFinalSurprise(); setupTeddyWish();
   maybeBirthdayPop();
 }
+
+
+/* ---------- ambient floating hearts and petals ---------- */
+function setupAmbientParticles() {
+  const host = $("ambientParticles"); if (!host || host.children.length) return;
+  const symbols = ["♡", "♥", "🌸", "✿", "💗"];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement("span");
+    p.className = "ambient-particle";
+    p.textContent = symbols[i % symbols.length];
+    p.style.setProperty("--x", (Math.random() * 100) + "%");
+    p.style.setProperty("--size", (12 + Math.random() * 15) + "px");
+    p.style.setProperty("--duration", (13 + Math.random() * 13) + "s");
+    p.style.setProperty("--delay", (-Math.random() * 24) + "s");
+    p.style.setProperty("--drift", ((Math.random() - .5) * 150) + "px");
+    p.style.setProperty("--opacity", (.18 + Math.random() * .3).toFixed(2));
+    host.appendChild(p);
+  }
+}
+
+/* ---------- typewriter birthday message ---------- */
+function setupTypewriter() {
+  const section = $("typewriterSection"), target = $("typewriterText");
+  if (!section || !target || section.dataset.ready) return;
+  section.dataset.ready = "1";
+  const message = "I may not always find the perfect words, but I truly hope you know how much happiness you deserve. May your days be filled with little surprises, genuine laughter, beautiful dreams and people who make you feel loved. Keep being your lovely self, Atika. Happy Birthday! ♡";
+  let started = false, index = 0;
+  const begin = () => {
+    if (started) return; started = true;
+    const type = () => {
+      if (index >= message.length) return;
+      target.textContent += message.charAt(index++);
+      setTimeout(type, message.charAt(index - 1) === "." ? 260 : 34);
+    };
+    type();
+  };
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { begin(); observer.disconnect(); }
+    }, { threshold: .25 });
+    observer.observe(section);
+  } else begin();
+}
+
+/* ---------- interactive teddy birthday replies ---------- */
+function setupTeddyWish() {
+  const button = $("teddyButton");
+  const speech = $("teddySpeech");
+  const caption = document.querySelector(".teddy-caption");
+  if (!button || !speech || button.dataset.ready === "1") return;
+  button.dataset.ready = "1";
+  speech.setAttribute("role", "status");
+  speech.setAttribute("aria-live", "polite");
+
+  const replies = [
+    "Happy Birthday, Atika! You are special. 💗",
+    "Sending you the biggest teddy hug! 🧸💕",
+    "Keep smiling, birthday princess! 🌸",
+    "May all your sweetest wishes come true! ✨",
+    "You deserve all the happiness in the world. 💖",
+    "A little teddy reminder: you are loved! 🧸"
+  ];
+  let index = 0;
+  const reply = () => {
+    index = (index + 1) % replies.length;
+    speech.textContent = replies[index];
+    if (caption) caption.textContent = "Tap for another wish ♡";
+    button.classList.remove("teddy-bounce");
+    void button.offsetWidth;
+    button.classList.add("teddy-bounce");
+    if (typeof sfx !== "undefined" && sfx && typeof sfx.pop === "function") sfx.pop();
+  };
+  button.addEventListener("click", reply);
+  button.addEventListener("animationend", () => button.classList.remove("teddy-bounce"));
+}
+
+/* ---------- final full-screen surprise ---------- */
+function setupFinalSurprise() {
+  const modal = $("finalSurprise");
+  const close = () => { modal.hidden = true; };
+  $("finalSurpriseBtn").addEventListener("click", () => {
+    modal.hidden = false; confetti(150); createHearts(35); sfx.open();
+  });
+  $("finalSurpriseClose").addEventListener("click", close);
+  $("finalSurpriseDone").addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+}
+
+/* Extend Escape key to close the final surprise overlay */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("finalSurprise")) $("finalSurprise").hidden = true;
+});
+
+

@@ -609,19 +609,6 @@ button:focus-visible, label:focus-visible, input:focus-visible {
   .top-btn { right: 20px; bottom: 78px; }
 }
 
-.tap-heart {
-  position: fixed;
-  z-index: 30;
-  pointer-events: none;
-  font-size: 24px;
-  transform: translate(-50%, -50%);
-  animation: tapHeartPop 1s ease-out forwards;
-}
-@keyframes tapHeartPop {
-  0% { opacity: 0; transform: translate(-50%, -40%) scale(.5); }
-  20% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -110px) scale(1.5) rotate(15deg); }
-}
 
 
 /* =====================================================================
@@ -1367,3 +1354,116 @@ body.night .hug-pop p { color: #ff9cc9; }
 @media (prefers-reduced-motion: reduce) {
   .song-choice, .song-choice-icon, .song-choice-check, .music-card.track-change { animation: none !important; }
 }
+
+
+/* Realistic glossy party balloons */
+.balloon {
+  width: 58px;
+  height: 76px;
+  border-radius: 50% 50% 47% 47% / 43% 43% 57% 57%;
+  box-shadow:
+    inset -10px -12px 17px rgba(65, 35, 70, .22),
+    inset 8px 7px 13px rgba(255,255,255,.58),
+    0 8px 13px rgba(95, 57, 92, .12);
+  filter: saturate(1.08);
+}
+.balloon::before {
+  width: 8px;
+  height: 10px;
+  bottom: -7px;
+  border-radius: 1px 1px 5px 5px;
+  box-shadow: inset -2px -2px 3px rgba(0,0,0,.12);
+}
+.balloon::after {
+  width: 1px;
+  height: 74px;
+  background: linear-gradient(90deg, #8e718e99, #fff9, #8e718e88);
+  opacity: .9;
+}
+.candle-smoke {
+  position: absolute;
+  z-index: 6;
+  left: 1px;
+  top: -34px;
+  width: 24px;
+  height: 38px;
+  pointer-events: none;
+  opacity: 0;
+}
+.candle-smoke.show { opacity: 1; }
+.candle-smoke::before,
+.candle-smoke::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  width: 9px;
+  height: 27px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(180,164,181,0), rgba(164,148,169,.42), rgba(210,199,213,0));
+  filter: blur(3px);
+  animation: candleSmokeRise 2.2s ease-out forwards;
+}
+.candle-smoke::after {
+  left: 13px;
+  height: 22px;
+  animation-delay: .22s;
+}
+@keyframes candleSmokeRise {
+  0% { transform: translate(0, 9px) scale(.45); opacity: 0; }
+  25% { opacity: .8; }
+  100% { transform: translate(7px, -34px) scale(1.65); opacity: 0; }
+}
+
+
+/* Upgrade: gentle floating hearts and rose-petal ambience */
+.ambient-particles{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;contain:strict}
+.ambient-particle{position:absolute;bottom:-45px;left:var(--x);font-size:var(--size);opacity:0;
+  animation:ambientFloat var(--duration) linear var(--delay) infinite;filter:drop-shadow(0 3px 5px rgba(184,83,137,.12))}
+@keyframes ambientFloat{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}
+  10%{opacity:var(--opacity)} 85%{opacity:var(--opacity)} 100%{transform:translate3d(var(--drift),-115vh,0) rotate(300deg);opacity:0}}
+/* Upgrade: typewriter message */
+.typewriter-section{padding:clamp(42px,7vw,82px) 6%;text-align:center}
+.typewriter-card{position:relative;width:min(100%,650px);margin:25px auto 12px;padding:clamp(24px,5vw,42px);
+  border:1px solid rgba(216,107,155,.28);border-radius:24px;background:rgba(255,255,255,.78);
+  box-shadow:0 12px 35px rgba(145,82,120,.12);text-align:left;min-height:190px}
+.typewriter-label{font-family:Georgia,serif;font-size:1.1rem;color:#a85d83;font-style:italic}
+#typewriterText{display:inline;white-space:pre-wrap;line-height:1.9;color:var(--ink,#70445f);font-size:clamp(15px,2.5vw,18px)}
+.typewriter-caret{display:inline-block;width:2px;height:1.05em;margin-left:3px;vertical-align:-.15em;background:#d66b9b;animation:typeCaret .8s steps(1) infinite}
+@keyframes typeCaret{50%{opacity:0}}
+/* Upgrade: final full-screen birthday message */
+.final-surprise[hidden]{display:none!important}
+.final-surprise{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(circle at 50% 35%,rgba(255,238,248,.96),rgba(78,35,68,.92));backdrop-filter:blur(9px)}
+.final-surprise-card{position:relative;width:min(100%,520px);max-height:min(88vh,760px);overflow:auto;text-align:center;
+  padding:clamp(28px,6vw,48px);border:1px solid rgba(255,255,255,.8);border-radius:28px;
+  background:linear-gradient(145deg,#fff8fc,#ffe8f2);box-shadow:0 25px 80px rgba(35,10,35,.3);animation:finalCardIn .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes finalCardIn{from{opacity:0;transform:translateY(25px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.final-surprise-close{position:absolute;right:15px;top:13px;border:0;background:#fff0f6;color:#985477;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer}
+.final-surprise-hearts{font-size:34px;letter-spacing:12px;color:#d66b9b;margin-bottom:16px}
+.final-surprise-card h2{font-family:Georgia,serif;color:#75435f;line-height:1.35;margin:14px 0}
+.final-surprise-card h2 span{color:#d66b9b}
+.final-surprise-card>p:not(.eyebrow){color:#805b73;line-height:1.85}
+.final-surprise-sign{font-family:Georgia,serif;font-style:italic;margin:22px 0!important}
+@media(prefers-reduced-motion:reduce){.ambient-particle,.typewriter-caret,.final-surprise-card{animation:none!important}}
+
+
+
+/* Cute floating teddy birthday wish */
+.teddy-wish{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:980;
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
+.teddy-button{pointer-events:auto;display:flex;align-items:center;gap:7px;border:1px solid rgba(224,139,178,.48);
+  border-radius:24px;padding:7px 12px 7px 8px;background:rgba(255,250,253,.92);color:#985477;
+  box-shadow:0 7px 22px rgba(135,72,111,.18);cursor:pointer;backdrop-filter:blur(8px);transition:transform .2s ease}
+.teddy-bear{display:inline-block;font-size:clamp(29px,5vw,39px);line-height:1;transform-origin:bottom center;
+  animation:teddySway 2.4s ease-in-out infinite}
+.teddy-caption{font-size:11px;font-weight:700;white-space:nowrap}
+.teddy-speech{max-width:min(245px,70vw);padding:9px 13px;border:1px solid #f1c8dc;border-radius:16px 16px 16px 4px;
+  background:#fff8fc;color:#87516f;font-size:12px;line-height:1.45;box-shadow:0 6px 18px rgba(135,72,111,.12);
+  animation:teddySpeechIn .5s ease both}
+.teddy-speech-pop{animation:teddySpeechIn .35s ease both}
+.teddy-bounce .teddy-bear{animation:teddyJump .55s ease}
+@keyframes teddySway{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-4px)}}
+@keyframes teddyJump{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-13px) rotate(-9deg)}70%{transform:translateY(0) rotate(8deg)}}
+@keyframes teddySpeechIn{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.teddy-bear,.teddy-speech{animation:none!important}}

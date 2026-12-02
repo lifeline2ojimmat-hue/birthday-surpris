@@ -113,6 +113,7 @@
 
   <!-- ============ THE BIRTHDAY SURPRISE ============ -->
   <div id="site" class="site-wrap" hidden>
+    <div class="ambient-particles" id="ambientParticles" aria-hidden="true"></div>
     <div class="background-hearts" id="hearts"></div>
     <div class="bg-sparkles" aria-hidden="true">
       <span class="sp sp1">✦</span><span class="sp sp2">✧</span><span class="sp sp3">✦</span><span class="sp sp4">✧</span>
@@ -255,7 +256,7 @@
 
         <div class="cake">
           <div class="candle">
-            <div class="flame" id="flame"></div>
+            <div class="flame" id="flame"></div><div class="candle-smoke" id="candleSmoke" aria-hidden="true"></div>
           </div>
           <div class="cake-top"></div>
           <div class="cake-middle"></div>
@@ -301,23 +302,23 @@
         <div class="wave-times"><span id="timeNow">0:00</span><span id="timeTotal">0:45</span></div>
       </section>
 
+      
+    <section class="cute-edits-section" id="cuteEditsSection">
+      <div class="eyebrow">✧ YOUR LITTLE VIDEO EDITS ✧</div>
+      <h2>Cute <span>Edits</span> 🎀</h2>
+      <p class="music-description">A few little edits, just for you. ♡</p>
+      <div class="cute-edits-grid">
+        <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video1.mp4" type="video/mp4"></video></div><p>Cute Edit 01 ♡</p></article>
+        <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video2.mp4" type="video/mp4"></video></div><p>Cute Edit 02 ♡</p></article>
+        <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video3.mp4" type="video/mp4"></video></div><p>Cute Edit 03 ♡</p></article>
+        <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video4.mp4" type="video/mp4"></video></div><p>Cute Edit 04 ♡</p></article>
+        <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video5.mp4" type="video/mp4"></video></div><p>Cute Edit 05 ♡</p></article>
+      </div>
+    </section>
 
-      <section class="cute-edits-section" id="cuteEditsSection">
-        <div class="eyebrow">✧ LITTLE VIDEO EDITS ✧</div>
-        <h2>Cute <span>Edits</span> 🎀</h2>
-        <p class="music-description">A few little edits, just for you. ♡</p>
-        <div class="cute-edits-grid">
-          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video1.mp4" type="video/mp4"></video></div><p>Cute Edit 01 ♡</p></article>
-          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video2.mp4" type="video/mp4"></video></div><p>Cute Edit 02 ♡</p></article>
-          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video3.mp4" type="video/mp4"></video></div><p>Cute Edit 03 ♡</p></article>
-          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video4.mp4" type="video/mp4"></video></div><p>Cute Edit 04 ♡</p></article>
-          <article class="cute-edit-card"><div class="cute-edit-frame"><video controls playsinline preload="metadata"><source src="assets/videos/video5.mp4" type="video/mp4"></video></div><p>Cute Edit 05 ♡</p></article>
-        </div>
-      </section>
-
-      <section class="slideshow-section" id="slideshowSection">
+    <section class="slideshow-section" id="slideshowSection">
         <div class="eyebrow">✧ A LITTLE SLIDESHOW ✧</div>
-        <h2>Cute <span>Slideshow</span> 🎞️</h2>
+        <h2>Our Cute <span>Slideshow</span> 🎞️</h2>
         <div class="slideshow" id="slideshow" aria-roledescription="carousel" aria-label="Photo slideshow">
           <div class="slides" id="slides"></div>
           <button class="ss-btn ss-prev" id="ssPrev" type="button" aria-label="Previous picture">‹</button>
@@ -398,6 +399,8 @@
         <div class="envelope-grid" id="envelopeGrid"></div>
       </section>
 
+
+
       <section class="voice-section" id="voiceSection" hidden>
         <div class="eyebrow">✧ A VOICE NOTE ✧</div>
         <h2>Listen To <span>Jimmat</span> 🎙️</h2>
@@ -428,6 +431,16 @@
       </section>
 
 
+      <section class="typewriter-section" id="typewriterSection">
+        <div class="eyebrow">✧ A LITTLE MESSAGE FROM THE HEART ✧</div>
+        <h2>Words Just <span>For You</span> 💗</h2>
+        <div class="typewriter-card">
+          <span class="typewriter-label">Dear Atika,</span>
+          <p id="typewriterText" aria-live="polite"></p><span class="typewriter-caret" aria-hidden="true"></span>
+        </div>
+        <p class="tiny-text">Every word is written with love ♡</p>
+      </section>
+
       <section class="ending">
         <div class="eyebrow">✧ ONE LAST THING ✧</div>
         <h2>Stay Happy,<br><span>Dear Atika.</span></h2>
@@ -440,6 +453,7 @@
           <button class="main-btn" id="hugBtn" type="button">Send a hug 🤗</button>
           <button class="main-btn alt" id="fireBtn" type="button">Fireworks 🎆</button>
           <button class="main-btn alt" id="replyBtn" type="button">Reply to Jimmat 💌</button>
+          <button class="main-btn alt" id="finalSurpriseBtn" type="button">One Last Surprise ✨</button>
         </div>
         <img class="ending-sticker" src="assets/stickers/cat-party.webp" alt="A cat in a party hat with heart balloons, a cake and roses">
         <div class="sticker-row" aria-hidden="true">
@@ -454,7 +468,7 @@
     </main>
 
     <footer>
-      Made with ♡ by Jimmat
+      Made with ♡ · <strong>Developed by JIMM4T</strong>
       <p>Especially for Atika · 13 December</p>
     </footer>
 
@@ -467,6 +481,14 @@
   </div>
 
   <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="teddy-wish" id="teddyWish" aria-label="Cute teddy birthday wish">
+    <div class="teddy-speech" id="teddySpeech">Happy Birthday, Atika! You are special. 💗</div>
+    <button class="teddy-button" id="teddyButton" type="button" aria-label="Teddy bear birthday wish">
+      <span class="teddy-bear" aria-hidden="true">🧸</span>
+      <span class="teddy-caption">Tap teddy ♡</span>
+    </button>
+  </div>
 
   <div class="bday-pop" id="bdayPop" hidden role="dialog" aria-modal="true" aria-label="Happy Birthday">
     <div class="bday-card">
@@ -486,6 +508,18 @@
     </div>
   </div>
 
+  <div class="final-surprise" id="finalSurprise" hidden role="dialog" aria-modal="true" aria-labelledby="finalSurpriseTitle">
+    <div class="final-surprise-card">
+      <button class="final-surprise-close" id="finalSurpriseClose" type="button" aria-label="Close">✕</button>
+      <div class="final-surprise-hearts" aria-hidden="true">♡ ✧ ♡</div>
+      <p class="eyebrow">✧ JUST FOR YOU, ATIKA ✧</p>
+      <h2 id="finalSurpriseTitle">You are a <span>Beautiful Part</span> of my world. 💗</h2>
+      <p>Whatever tomorrow brings, I hope life gives you countless reasons to smile. Keep shining, keep dreaming, and never forget how special you are.</p>
+      <p class="final-surprise-sign">With lots of love,<br><strong>Jimmat ♡</strong></p>
+      <button class="main-btn" id="finalSurpriseDone" type="button">Keep Smiling 💕</button>
+    </div>
+  </div>
+
   <div class="hug-pop" id="hugPop" hidden>
     <img src="assets/stickers/hug-couple.webp" alt="">
     <p>Sending you a big, warm hug 🤗</p>
@@ -497,6 +531,69 @@
 
   <!-- the song is part of the website: 02:50 → end (about 45 seconds) -->
   <audio id="song" src="assets/audio/song.mp3" preload="auto" playsinline></audio>
+
+  <!-- Lock-screen preview: Tera Naam Doon (volume 56%) -->
+  <audio id="lockPreviewAudio" src="assets/audio/tera-naam-doon.mp3" preload="auto" playsinline></audio>
+  <script>
+    (() => {
+      const lockAudio = document.getElementById("lockPreviewAudio");
+      const lockScreen = document.getElementById("lock");
+      if (!lockAudio || !lockScreen) return;
+
+      // Website opening/ PIN screen music: Tera Naam Doon at 56% player volume.
+      const LOCK_START_SECONDS = 64;
+      lockAudio.volume = 0.56;
+      lockAudio.loop = false;
+      let started = false;
+      let stopped = false;
+      let seekApplied = false;
+
+      const applyLockStart = () => {
+        if (seekApplied || stopped || !Number.isFinite(lockAudio.duration)) return;
+        if (lockAudio.duration > LOCK_START_SECONDS) {
+          try { lockAudio.currentTime = LOCK_START_SECONDS; } catch (_) {}
+        }
+        seekApplied = true;
+      };
+
+      lockAudio.addEventListener("loadedmetadata", applyLockStart);
+
+      const startLockPreview = () => {
+        if (started || stopped || lockScreen.classList.contains("unlocked")) return;
+        started = true;
+        applyLockStart();
+        // Call play directly inside the user's first tap/key interaction so
+        // browsers that block page-load autoplay can still start the music.
+        const playAttempt = lockAudio.play();
+        if (playAttempt && typeof playAttempt.catch === "function") {
+          playAttempt.catch(() => { started = false; });
+        }
+      };
+
+      const stopLockPreview = () => {
+        if (stopped) return;
+        stopped = true;
+        lockAudio.pause();
+        try { lockAudio.currentTime = 0; } catch (_) {}
+      };
+
+      // Try immediately on page load; if autoplay is blocked, start on the
+      // first interaction anywhere on the website's opening lock screen.
+      startLockPreview();
+      ["pointerdown", "touchstart", "keydown", "input", "click"].forEach(type => {
+        lockScreen.addEventListener(type, startLockPreview, { once: true, passive: true });
+      });
+
+      // Stop preview before the main script starts Meri Banogi Kya on unlock.
+      const observer = new MutationObserver(() => {
+        if (lockScreen.classList.contains("unlocked")) {
+          stopLockPreview();
+          observer.disconnect();
+        }
+      });
+      observer.observe(lockScreen, { attributes: true, attributeFilter: ["class"] });
+    })();
+  </script>
 
   <script src="script.js"></script>
 </body>
