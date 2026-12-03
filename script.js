@@ -303,7 +303,7 @@ const playBtn = $("playBtn");
 const tracks = [
   { title: "Meri Banogi Kya", artist: "A little birthday surprise ♡", src: "assets/audio/song.mp3", start: 0 },
   { title: "Tera Naam Doon", artist: "A song just for you ♡", src: "assets/audio/tera-naam-doon.mp3", start: 64 },
-  { title: "Kalank", artist: "Birthday playlist ♡", src: "assets/audio/kalank.mp3", start: 225 },
+  { title: "TUHIII MERAAAAA", artist: "Birthday playlist ♡", src: "assets/audio/kalank.mp3", start: 138 },
   { title: "Dilruba Dilnasheen", artist: "Birthday playlist ♡", src: "assets/audio/dilruba-dilnasheen.mp3", start: 20 },
   { title: "I Wanna Be Yours", artist: "Birthday playlist ♡", src: "assets/audio/i-wanna-be-yours.mp3", start: 40 },
   { title: "Alfaaz", artist: "Birthday playlist ♡", src: "assets/audio/alfaaz.mp3", start: 44 },
