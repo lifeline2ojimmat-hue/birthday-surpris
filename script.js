@@ -1085,38 +1085,6 @@ function setupTypewriter() {
   } else begin();
 }
 
-/* ---------- interactive teddy birthday replies ---------- */
-function setupTeddyWish() {
-  const button = $("teddyButton");
-  const speech = $("teddySpeech");
-  const caption = document.querySelector(".teddy-caption");
-  if (!button || !speech || button.dataset.ready === "1") return;
-  button.dataset.ready = "1";
-  speech.setAttribute("role", "status");
-  speech.setAttribute("aria-live", "polite");
-
-  const replies = [
-    "Happy Birthday, Atika! You are special. 💗",
-    "Sending you the biggest teddy hug! 🧸💕",
-    "Keep smiling, birthday princess! 🌸",
-    "May all your sweetest wishes come true! ✨",
-    "You deserve all the happiness in the world. 💖",
-    "A little teddy reminder: you are loved! 🧸"
-  ];
-  let index = 0;
-  const reply = () => {
-    index = (index + 1) % replies.length;
-    speech.textContent = replies[index];
-    if (caption) caption.textContent = "Tap for another wish ♡";
-    button.classList.remove("teddy-bounce");
-    void button.offsetWidth;
-    button.classList.add("teddy-bounce");
-    if (typeof sfx !== "undefined" && sfx && typeof sfx.pop === "function") sfx.pop();
-  };
-  button.addEventListener("click", reply);
-  button.addEventListener("animationend", () => button.classList.remove("teddy-bounce"));
-}
-
 /* ---------- final full-screen surprise ---------- */
 function setupFinalSurprise() {
   const modal = $("finalSurprise");
