@@ -360,6 +360,7 @@ function selectTrack(index, autoplay = false) {
   const track = tracks[currentTrack];
   song.pause();
   song.src = track.src;
+  song.preload = "auto";
   song.load();
   document.querySelectorAll(".song-choice").forEach((btn, i) => {
     btn.classList.toggle("active", i === currentTrack);
@@ -368,14 +369,28 @@ function selectTrack(index, autoplay = false) {
   $("timeNow").textContent = fmt(track.start);
   $("timeTotal").textContent = "—";
   updateMediaSession();
-  const onReady = () => {
-    song.currentTime = Math.min(track.start, Math.max(0, song.duration - 0.1));
+
+  // Start fetching/decoding immediately; apply the requested start offset as
+  // soon as metadata is available. This avoids waiting for metadata before
+  // requesting playback and lets the browser buffer while seeking.
+  let offsetApplied = false;
+  const applyOffset = () => {
+    if (offsetApplied || !Number.isFinite(song.duration) || !song.duration) return;
+    offsetApplied = true;
+    const target = Math.min(track.start, Math.max(0, song.duration - 0.1));
+    if (Math.abs(song.currentTime - target) > 0.75) song.currentTime = target;
     $("timeTotal").textContent = fmt(song.duration);
+    $("timeNow").textContent = fmt(target);
     drawWave();
-    if (wasPlaying) playSong();
   };
-  if (song.readyState >= 1) onReady();
-  else song.addEventListener("loadedmetadata", onReady, { once: true });
+  song.addEventListener("loadedmetadata", applyOffset, { once: true });
+  song.addEventListener("durationchange", applyOffset, { once: true });
+  if (wasPlaying) {
+    // Call play in the same user interaction instead of waiting for metadata.
+    const playRequest = song.play();
+    if (playRequest && playRequest.catch) playRequest.catch(() => setPlayingUI(false));
+  }
+  if (song.readyState >= 1) applyOffset();
 }
 $("prevSong").addEventListener("click", () => selectTrack((currentTrack + tracks.length - 1) % tracks.length, true));
 $("nextSong").addEventListener("click", () => selectTrack((currentTrack + 1) % tracks.length, true));
