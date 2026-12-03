@@ -296,7 +296,7 @@ function heartBurst() {
    3) CUTE SONG PLAYLIST — Meri Banogi Kya starts on unlock.
    Tera Naam Doon is second and starts at 1:04; remaining tracks follow.
    ===================================================================== */
-const LOOP_SONG = true;
+const LOOP_SONG = false;
 const song = $("song");
 const musicBtn = $("musicBtn");
 const playBtn = $("playBtn");
