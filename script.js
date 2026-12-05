@@ -253,6 +253,7 @@ function checkCode() {
   sfx.open();
   heartBurst();
   playSong();                                    // starts inside the user's own tap/typing
+  preloadPlaylistInBackground();                 // warm the playlist after unlock
   setTimeout(() => {
     $("site").hidden = false;
     $("site").classList.add("reveal");
@@ -323,6 +324,43 @@ const fmt = s => {
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 };
 
+// Pre-buffer the playlist in the background after the visitor unlocks the page.
+// This lets the browser cache audio before a song is selected, reducing the
+// 5–6 second wait on slower connections. Browsers may still limit background
+// downloads or autoplay, so playback remains initiated by the visitor's click.
+const songWarmers = tracks.map(track => {
+  const warmer = new Audio();
+  warmer.preload = "none";
+  warmer.src = track.src;
+  warmer.load();
+  return warmer;
+});
+let playlistPreloadStarted = false;
+function warmSongForInstantPlay(index) {
+  const warmer = songWarmers[index];
+  if (warmer && warmer.preload !== "auto") {
+    warmer.preload = "auto";
+    warmer.load();
+  }
+}
+function preloadPlaylistInBackground() {
+  if (playlistPreloadStarted) return;
+  playlistPreloadStarted = true;
+  // Start the currently selected track first, then warm the rest without
+  // blocking the UI. Reuse these URLs so the browser can serve from cache.
+  const order = [currentTrack, ...tracks.map((_, i) => i).filter(i => i !== currentTrack)];
+  order.forEach((index, position) => {
+    const warmer = songWarmers[index];
+    if (!warmer) return;
+    const start = () => {
+      warmer.preload = "auto";
+      warmer.load();
+    };
+    if (position === 0) start();
+    else setTimeout(start, position * 350);
+  });
+}
+
 function renderSongPicker() {
   const picker = $("songPicker");
   picker.innerHTML = tracks.map((track, i) => `
@@ -332,7 +370,12 @@ function renderSongPicker() {
       <span class="song-choice-check">♡</span>
     </button>`).join("");
   picker.querySelectorAll(".song-choice").forEach(btn => {
-    btn.addEventListener("click", () => selectTrack(Number(btn.dataset.track), true));
+    const index = Number(btn.dataset.track);
+    // Desktop hover and mobile touch start buffering before the click handler.
+    btn.addEventListener("pointerenter", () => warmSongForInstantPlay(index), { once: true });
+    btn.addEventListener("pointerdown", () => warmSongForInstantPlay(index), { once: true });
+    btn.addEventListener("focus", () => warmSongForInstantPlay(index), { once: true });
+    btn.addEventListener("click", () => selectTrack(index, true));
   });
 }
 function setPlayingUI(on) {
