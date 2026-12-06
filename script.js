@@ -311,7 +311,17 @@ const tracks = [
   { title: "I Think They Call This Love", artist: "Birthday playlist ♡", src: "assets/audio/i-think-they-call-this-love.mp3", start: 0 },
   { title: "Zaalima", artist: "Birthday playlist ♡", src: "assets/audio/zaalima.mp3", start: 90 },
   { title: "Haareya", artist: "Birthday playlist ♡", src: "assets/audio/haareya.mp3", start: 8 }
-];
+ ];
+
+// Warm all local tracks in the browser cache so switching songs has almost no wait.
+// Actual playback still starts only after the visitor taps Play / selects a song.
+const warmedTracks = tracks.map(track => {
+  const audio = new Audio();
+  audio.preload = "auto";
+  audio.src = track.src;
+  audio.load();
+  return audio;
+});
 let currentTrack = 0;
 let primed = false;
 let songWasPlayingBeforeVideo = false;
@@ -359,6 +369,7 @@ function selectTrack(index, autoplay = false) {
   currentTrack = (index + tracks.length) % tracks.length;
   const track = tracks[currentTrack];
   song.pause();
+  song.preload = "auto";
   song.src = track.src;
   song.load();
   document.querySelectorAll(".song-choice").forEach((btn, i) => {
