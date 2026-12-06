@@ -1110,7 +1110,7 @@ function setupTeddyWish() {
     "Happy Birthday, Atika! You are special. 💗",
     "Sending you the biggest teddy hug! 🧸💕",
     "Keep smiling, birthday princess! 🌸",
-    "May all your sweetest wishes come true! ✨",
+    "♡ · Developed by Your JIMM4T 💌! ✨",
     "You deserve all the happiness in the world. 💖",
     "A little teddy reminder: you are loved! 🧸"
   ];
