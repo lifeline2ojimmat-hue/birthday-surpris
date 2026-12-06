@@ -313,20 +313,15 @@ const tracks = [
   { title: "Haareya", artist: "Birthday playlist ♡", src: "assets/audio/haareya.mp3", start: 8 }
  ];
 
-// Prepare only the next song, rather than downloading all 10 songs on page load.
-let nextTrackPreloader = null;
-function warmTrack(index) {
-  if (nextTrackPreloader) {
-    nextTrackPreloader.pause();
-    nextTrackPreloader.removeAttribute("src");
-    nextTrackPreloader.load();
-  }
-  const track = tracks[(index + tracks.length) % tracks.length];
-  nextTrackPreloader = new Audio();
-  nextTrackPreloader.preload = "auto";
-  nextTrackPreloader.src = track.src;
-  nextTrackPreloader.load();
-}
+// Warm all local tracks in the browser cache so switching songs has almost no wait.
+// Actual playback still starts only after the visitor taps Play / selects a song.
+const warmedTracks = tracks.map(track => {
+  const audio = new Audio();
+  audio.preload = "auto";
+  audio.src = track.src;
+  audio.load();
+  return audio;
+});
 let currentTrack = 0;
 let primed = false;
 let songWasPlayingBeforeVideo = false;
@@ -340,47 +335,20 @@ const fmt = s => {
 
 function renderSongPicker() {
   const picker = $("songPicker");
-  picker.innerHTML = tracks.map((track, i) => {
-    const bars = Array.from({ length: 48 }, (_, n) => {
-      // A soft heart silhouette in the middle, tapering toward both ends.
-      const x = (n / 47) * 2 - 1;
-      const heart = Math.max(0, 1 - Math.abs(x) * 1.65);
-      const pulse = 0.35 + 0.65 * Math.abs(Math.sin(n * 1.73) * Math.cos(n * 0.41));
-      const height = Math.round((8 + heart * 28 * pulse) * 10) / 10;
-      return `<i style="--bar-height:${height}px"></i>`;
-    }).join("");
-    return `
-      <article class="song-choice${i === currentTrack ? " active" : ""}" data-track="${i}">
-        <span class="song-choice-icon">${i % 2 ? "🎀" : "💗"}</span>
-        <span class="song-choice-copy"><strong>${track.title}</strong><small>Starts at ${fmt(track.start)} · Play to end</small></span>
-        <div class="track-wave">
-          <button class="track-wave-play" type="button" data-play-track="${i}" aria-label="Play ${track.title}">▶</button>
-          <span class="track-wave-bars" aria-hidden="true">${bars}</span>
-        </div>
-      </article>`;
-  }).join("");
-  picker.querySelectorAll("[data-play-track]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const index = Number(btn.dataset.playTrack);
-      if (index === currentTrack && !song.paused) song.pause();
-      else selectTrack(index, true);
-    });
+  picker.innerHTML = tracks.map((track, i) => `
+    <button class="song-choice${i === currentTrack ? " active" : ""}" type="button" data-track="${i}" aria-pressed="${i === currentTrack}">
+      <span class="song-choice-icon">${i % 2 ? "🎀" : "💗"}</span>
+      <span class="song-choice-copy"><strong>${track.title}</strong><small>Starts at ${fmt(track.start)} · Play to end</small></span>
+      <span class="song-choice-check">♡</span>
+    </button>`).join("");
+  picker.querySelectorAll(".song-choice").forEach(btn => {
+    btn.addEventListener("click", () => selectTrack(Number(btn.dataset.track), true));
   });
 }
 function setPlayingUI(on) {
   [musicBtn, $("wavePlayer")].forEach(el => el && el.classList.toggle("is-playing", on));
   musicBtn.setAttribute("aria-label", on ? "Pause song" : "Play song");
   playBtn.setAttribute("aria-label", on ? "Pause song" : "Play song");
-  document.querySelectorAll(".song-choice").forEach((card, i) => {
-    const active = i === currentTrack;
-    card.classList.toggle("active", active);
-    card.classList.toggle("is-track-playing", active && on);
-    const control = card.querySelector(".track-wave-play");
-    if (control) {
-      control.textContent = active && on ? "Ⅱ" : "▶";
-      control.setAttribute("aria-label", (active && on ? "Pause " : "Play ") + tracks[i].title);
-    }
-  });
   if (on) musicBtn.classList.remove("nudge");
 }
 function updateMediaSession() {
@@ -404,19 +372,13 @@ function selectTrack(index, autoplay = false) {
   song.preload = "auto";
   song.src = track.src;
   song.load();
-  document.querySelectorAll(".song-choice").forEach((card, i) => {
-    card.classList.toggle("active", i === currentTrack);
-    card.classList.toggle("is-track-playing", false);
-    const control = card.querySelector(".track-wave-play");
-    if (control) {
-      control.textContent = "▶";
-      control.setAttribute("aria-label", "Play " + tracks[i].title);
-    }
+  document.querySelectorAll(".song-choice").forEach((btn, i) => {
+    btn.classList.toggle("active", i === currentTrack);
+    btn.setAttribute("aria-pressed", i === currentTrack ? "true" : "false");
   });
   $("timeNow").textContent = fmt(track.start);
   $("timeTotal").textContent = "—";
   updateMediaSession();
-  warmTrack(currentTrack + 1);
   const onReady = () => {
     song.currentTime = Math.min(track.start, Math.max(0, song.duration - 0.1));
     $("timeTotal").textContent = fmt(song.duration);
@@ -441,7 +403,6 @@ function primeSong() {
 function playSong() {
   if (activeVideo && !activeVideo.paused) return;
   song.muted = false;
-  if (!nextTrackPreloader) warmTrack(currentTrack + 1);
   const p = song.play();
   if (p && p.catch) p.catch(() => setPlayingUI(false));
 }
